@@ -1,89 +1,136 @@
-# Rent Management System
+# Rent Manager
 
-A full-stack web application for property owners to manage tenants, track monthly rent collection, record payments with receipt uploads, and send automated SMS reminders via Twilio.
+A minimalist web app for building and PG owners to collect rent over WhatsApp and UPI.
+Owners log in; tenants never sign up — they get a WhatsApp message with a link to their dues page.
 
----
-
-## Features
-
-- **Tenant Management** — Add, edit, and deactivate tenants with lease details
-- **Rent Cycles** — Auto-generate monthly rent records for all active tenants
-- **Payment Recording** — Record payments with method, transaction ID, and receipt upload
-- **Dashboard** — Real-time summary of collections, pending, and overdue rent
-- **SMS Reminders** — Automated daily reminders via Twilio for upcoming/overdue rent
-- **JWT Auth** — Secure owner login with protected routes
+**Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vercel
+**Cost for the pilot:** ₹0 (all free tiers)
 
 ---
 
-## Quick Start
+## Phase 0 setup (about 1 hour)
 
-### Prerequisites
-- Node.js 18+
-- MongoDB (local or Atlas)
-- Twilio account (optional for SMS)
+### 1. Install tools on your computer
 
-### Backend
+- [Node.js 22](https://nodejs.org) (22.18 or newer) — check with `node -v`
+- [Git](https://git-scm.com) — check with `git --version`
+- A code editor, e.g. VS Code
+
+### 2. Create free accounts
+
+| Service | What for | Sign up |
+| --- | --- | --- |
+| GitHub | Code repo + CI | github.com |
+| Supabase | Database, login, file storage | supabase.com (sign in with GitHub) |
+| Vercel | Hosting | vercel.com (sign in with GitHub) |
+
+### 3. Put the code on GitHub
 
 ```bash
-cd backend
-npm install
-# Edit .env with your MongoDB URI, JWT secret, and Twilio credentials
+cd rent-manager
+npm install                 # creates package-lock.json
+git init
+git add .
+git commit -m "Phase 0: project setup"
+# Create an empty private repo named rent-manager on github.com, then:
+git remote add origin https://github.com/<your-username>/rent-manager.git
+git branch -M main
+git push -u origin main
+```
+
+Commit `package-lock.json` — CI uses `npm ci`, which needs it.
+
+### 4. Set up Supabase
+
+1. **New project** → name `rent-manager`, region **South Asia (Mumbai)**, set a strong database password and save it.
+2. **SQL Editor** → New query → paste all of `supabase/migrations/0001_init.sql` → **Run**.
+   You should see the six tables under **Table Editor**.
+3. **Authentication → URL Configuration**
+   - Site URL: `http://localhost:3000` (change to your Vercel URL after step 6)
+   - Redirect URLs: add `http://localhost:3000/**` and `https://*.vercel.app/**`
+4. **Authentication → Sign In / Providers → Email**: make sure Email is enabled.
+   The built-in email sender is rate-limited (a few emails per hour) — fine for testing.
+   Before the pilot, connect a free SMTP sender (e.g. Resend or Brevo free tier) under **Authentication → Emails → SMTP**.
+5. **Project Settings → API Keys**: copy the project URL, the **publishable** key and the **secret** key.
+
+### 5. Run it locally
+
+```bash
+cp .env.example .env.local   # then paste the values from step 4.5
 npm run dev
 ```
 
-### Frontend
+Open http://localhost:3000 → **Owner login** → enter your email → click the link in the email.
+You should land on the dashboard showing "Properties: 0". Phase 0 works.
 
-```bash
-cd frontend
-npm install
-npm run dev
+### 6. Deploy to Vercel
+
+1. vercel.com → **Add New → Project** → import the `rent-manager` repo.
+2. Add the four environment variables from `.env.local` (use a fresh random `CRON_SECRET`).
+3. **Deploy**. You get a URL like `rent-manager-xyz.vercel.app`.
+4. Back in Supabase → Authentication → URL Configuration, set **Site URL** to that URL.
+
+Every push to `main` now redeploys automatically, and every pull request gets a preview URL.
+
+---
+
+## Scripts
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Local dev server on port 3000 |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests for UPI and WhatsApp helpers (Node's built-in test runner) |
+| `npm run check` | Lint + typecheck + tests (same as CI, minus build) |
+
+## Project structure
+
+```
+src/
+  app/
+    page.tsx                 Landing page
+    login/                   Email magic-link login
+    auth/callback/           Exchanges the email link for a session
+    auth/signout/            Sign out
+    dashboard/               Owner dashboard (placeholder until phase 6)
+    d/[token]/               Public tenant dues page with UPI link + QR
+    api/keep-alive/          Daily cron ping so Supabase free tier never pauses
+  lib/
+    supabase/                Browser, server and middleware Supabase clients
+    upi.ts                   UPI deep-link builder + UPI ID validation
+    whatsapp.ts              wa.me link builder + reminder/collection message text
+    format.ts                ₹ and date formatting
+  middleware.ts              Refreshes session, protects owner pages
+supabase/migrations/
+  0001_init.sql              Tables, row-level security, functions, storage bucket
 ```
 
-Frontend runs on `http://localhost:5173`, backend on `http://localhost:5000`.
+## Data model
 
----
+`owners` → `properties` → `units` (flat / room / bed) → `tenants` → `rent_records` (one per month) → `message_logs`
 
-## Docker
+Every table has row-level security: an owner can only read and write their own rows.
+Tenants read their dues only through `get_dues(token)`, which returns one tenant's details for one secret link.
 
-```bash
-# Copy and configure environment
-cp backend/.env.example backend/.env
-# Edit backend/.env
+## Build phases
 
-docker-compose up --build
-```
+| # | Phase | Status |
+| --- | --- | --- |
+| 0 | Setup and foundations | ✅ This commit |
+| 1 | Owner login and profile (UPI ID) | Next |
+| 2 | Properties and units | |
+| 3 | Tenant onboarding | |
+| 4 | Monthly rent cycle | |
+| 5 | WhatsApp messages, tenant page, "I've paid" upload | |
+| 6 | Dashboard and analytics | |
+| 7 | Production hardening and pilot | |
 
-- Frontend → http://localhost
-- Backend API → http://localhost:5000
-- MongoDB → localhost:27017
+Libraries to add when their phase starts: `react-hook-form` + `@hookform/resolvers` (phase 1 forms), `recharts` (phase 6 charts).
 
----
+## Security notes
 
-## Environment Variables
-
-| Variable             | Description                         |
-|----------------------|-------------------------------------|
-| `MONGO_URI`          | MongoDB connection string           |
-| `JWT_SECRET`         | Secret key for JWT signing          |
-| `JWT_EXPIRES_IN`     | Token expiry (e.g. `7d`)            |
-| `TWILIO_ACCOUNT_SID` | Twilio Account SID                  |
-| `TWILIO_AUTH_TOKEN`  | Twilio Auth Token                   |
-| `TWILIO_PHONE_NUMBER`| Twilio sender phone number          |
-| `FRONTEND_URL`       | Frontend origin for CORS            |
-
----
-
-## Project Structure
-
-See [docs/architecture.md](docs/architecture.md) for full architecture details.
-
----
-
-## Tech Stack
-
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, React Query
-- **Backend**: Node.js, Express, MongoDB, Mongoose
-- **Auth**: JSON Web Tokens
-- **SMS**: Twilio
-- **Scheduler**: node-cron
-- **Containerization**: Docker + Docker Compose
+- Never put `SUPABASE_SECRET_KEY` in a `NEXT_PUBLIC_` variable or in client code.
+- `.env.local` is git-ignored; keep it that way.
+- Supabase free has no automatic backups — export tables to CSV weekly during the pilot.
