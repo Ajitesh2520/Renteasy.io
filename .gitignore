@@ -1,0 +1,23 @@
+# Dependencies (recreated by `npm install`)
+node_modules/
+
+# Next.js build output (recreated by `npm run build`)
+.next/
+out/
+build/
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Secrets: keep keys out of git
+.env
+.env*.local
+
+# Vercel
+.vercel
+
+# Logs
+npm-debug.log*
+
+# OS files
+.DS_Store

@@ -1,21 +1,39 @@
 import type { Metadata, Viewport } from "next";
+import {
+  INSTALL_PROMPT_SCRIPT,
+  ServiceWorkerRegistration,
+} from "@/components/pwa";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rent Manager",
+  title: "RentEasy",
+  applicationName: "RentEasy",
   description: "Collect rent from your tenants over WhatsApp and UPI.",
+  appleWebApp: { capable: true, title: "RentEasy", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1f7a5c",
+  themeColor: "#09090b",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body className="min-h-dvh">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <ServiceWorkerRegistration />
+      </body>
     </html>
   );
 }

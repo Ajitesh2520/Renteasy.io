@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildWhatsAppLink, collectionMessage, reminderMessage, toWhatsAppNumber } from "./whatsapp.ts";
+import {
+  buildWhatsAppLink,
+  collectionMessage,
+  receiptMessage,
+  reminderMessage,
+  toWhatsAppNumber,
+} from "./whatsapp.ts";
 
 test("normalises Indian numbers", () => {
   assert.equal(toWhatsAppNumber("98765 43210"), "919876543210");
@@ -34,7 +40,24 @@ test("reminder mentions amount, unit and due date", () => {
 });
 
 test("collection message includes the UPI ID and dues link", () => {
-  const msg = collectionMessage({ ...input, upiId: "ramesh@okaxis", payeeName: "Ramesh" });
+  const msg = collectionMessage({
+    ...input,
+    upiId: "ramesh@okaxis",
+    payeeName: "Ramesh",
+  });
   assert.match(msg, /ramesh@okaxis/);
   assert.match(msg, /example\.vercel\.app\/d\/abc/);
+});
+
+test("overdue reminder says the rent was due", () => {
+  assert.match(
+    reminderMessage({ ...input, overdue: true }),
+    /was due on 5 Dec and is still pending/,
+  );
+});
+
+test("receipt confirms amount, mode and date", () => {
+  const msg = receiptMessage({ ...input, paidOn: "2026-12-04", mode: "cash" });
+  assert.match(msg, /received your rent of ₹12,000/);
+  assert.match(msg, /by cash on 4 Dec/);
 });

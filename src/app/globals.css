@@ -1,13 +1,31 @@
 @import "tailwindcss";
 
+/* Magenta on black. brand-400 is for text on the dark background; 500/600 for fills. */
 @theme {
-  --color-brand-50: #eef6f3;
-  --color-brand-100: #d5ebe3;
-  --color-brand-600: #1f7a5c;
-  --color-brand-700: #18614a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-300: #f9a8e8;
+  --color-brand-400: #f472d8;
+  --color-brand-500: #e535c4;
+  --color-brand-600: #c81fae;
+  --color-brand-700: #9d168a;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  color-scheme: dark; /* dark date pickers, selects and scrollbars */
 }
 
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply bg-[#09090b] text-zinc-100 antialiased;
+  /* A soft magenta glow behind the top of every page. */
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -10%,
+    rgb(229 53 196 / 0.18),
+    transparent 70%
+  );
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(229 53 196 / 0.4);
 }

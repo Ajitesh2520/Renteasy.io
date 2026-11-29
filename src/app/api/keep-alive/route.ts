@@ -18,7 +18,9 @@ export async function GET(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     { auth: { persistSession: false } },
   );
-  const { error } = await supabase.rpc("get_dues", { p_token: "keep-alive-ping-000000000000000000" });
+  const { error } = await supabase.rpc("get_dues", {
+    p_token: "keep-alive-ping-000000000000000000",
+  });
 
   return NextResponse.json({ ok: !error, at: new Date().toISOString() });
 }

@@ -1,7 +1,10 @@
-# Rent Manager
+# RentEasy
 
 A minimalist web app for building and PG owners to collect rent over WhatsApp and UPI.
 Owners log in; tenants never sign up — they get a WhatsApp message with a link to their dues page.
+
+It's an **installable web app (PWA)**: owners can add it to their phone's home screen and it opens
+full-screen like a normal app — no Play Store or App Store needed.
 
 **Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vercel
 **Cost for the pilot:** ₹0 (all free tiers)
@@ -48,19 +51,23 @@ Commit `package-lock.json` — CI uses `npm ci`, which needs it.
 3. **Authentication → URL Configuration**
    - Site URL: `http://localhost:3000` (change to your Vercel URL after step 6)
    - Redirect URLs: add `http://localhost:3000/**` and `https://*.vercel.app/**`
-4. **Authentication → Sign In / Providers → Email**: make sure Email is enabled.
+4. **Authentication → Emails → Templates**: in both the **Confirm signup** and **Magic Link**
+   templates, add this line below the link: `<p>Or enter this code in RentEasy: <strong>{{ .Token }}</strong></p>`
+   and save. The installed app on iPhone needs the code, because email links open in Safari,
+   which keeps a separate login.
+5. **Authentication → Sign In / Providers → Email**: make sure Email is enabled.
    The built-in email sender is rate-limited (a few emails per hour) — fine for testing.
    Before the pilot, connect a free SMTP sender (e.g. Resend or Brevo free tier) under **Authentication → Emails → SMTP**.
-5. **Project Settings → API Keys**: copy the project URL, the **publishable** key and the **secret** key.
+6. **Project Settings → API Keys**: copy the project URL, the **publishable** key and the **secret** key.
 
 ### 5. Run it locally
 
 ```bash
-cp .env.example .env.local   # then paste the values from step 4.5
+cp .env.example .env.local   # then paste the values from step 4.6
 npm run dev
 ```
 
-Open http://localhost:3000 → **Owner login** → enter your email → click the link in the email.
+Open http://localhost:3000 → **Owner login** → enter your email → type the code from the email (or click its link).
 You should land on the dashboard showing "Properties: 0". Phase 0 works.
 
 ### 6. Deploy to Vercel
@@ -71,6 +78,28 @@ You should land on the dashboard showing "Properties: 0". Phase 0 works.
 4. Back in Supabase → Authentication → URL Configuration, set **Site URL** to that URL.
 
 Every push to `main` now redeploys automatically, and every pull request gets a preview URL.
+
+### 7. Install it on your phone
+
+The install option only appears on the **deployed https URL** (or `npm run build && npm start`
+locally) — the service worker is switched off in `npm run dev`.
+
+- **Android (Chrome):** open the Vercel URL, log in, tap **Install** on the dashboard card
+  (or Chrome menu ⋮ → **Install app**).
+- **iPhone (Safari):** open the URL, tap **Share** → **Add to Home Screen**.
+
+RentEasy then opens from the home-screen icon, full-screen, starting at the dashboard.
+
+How it works:
+
+| File | Role |
+| --- | --- |
+| `src/app/manifest.ts` | App name, icons, colours, start page (served as `/manifest.webmanifest`) |
+| `public/sw.js` | Service worker: caches build files and icons for fast start; shows `/offline` without internet. Never caches pages or tenant data |
+| `src/components/pwa.tsx` | Registers the service worker; the "Install RentEasy" card |
+| `public/icons/` | App icons (normal, maskable for Android, Apple touch icon) |
+
+When you change `public/sw.js`, bump its `VERSION` so phones drop the old caches.
 
 ---
 
@@ -91,12 +120,16 @@ Every push to `main` now redeploys automatically, and every pull request gets a 
 src/
   app/
     page.tsx                 Landing page
+    manifest.ts              Installable-app manifest
+    offline/                 Shown when there's no internet
     login/                   Email magic-link login
     auth/callback/           Exchanges the email link for a session
     auth/signout/            Sign out
     dashboard/               Owner dashboard (placeholder until phase 6)
     d/[token]/               Public tenant dues page with UPI link + QR
     api/keep-alive/          Daily cron ping so Supabase free tier never pauses
+  components/
+    pwa.tsx                  Service worker registration + "Install RentEasy" card
   lib/
     supabase/                Browser, server and middleware Supabase clients
     upi.ts                   UPI deep-link builder + UPI ID validation
@@ -105,6 +138,7 @@ src/
   middleware.ts              Refreshes session, protects owner pages
 supabase/migrations/
   0001_init.sql              Tables, row-level security, functions, storage bucket
+supabase/seed-test-data.sql  Optional: one test property + tenant so you can see the dues page
 ```
 
 ## Data model
@@ -118,7 +152,7 @@ Tenants read their dues only through `get_dues(token)`, which returns one tenant
 
 | # | Phase | Status |
 | --- | --- | --- |
-| 0 | Setup and foundations | ✅ This commit |
+| 0 | Setup and foundations, installable app (PWA) | ✅ This commit |
 | 1 | Owner login and profile (UPI ID) | Next |
 | 2 | Properties and units | |
 | 3 | Tenant onboarding | |
