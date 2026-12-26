@@ -3,6 +3,7 @@ import {
   INSTALL_PROMPT_SCRIPT,
   ServiceWorkerRegistration,
 } from "@/components/pwa";
+import { Background } from "@/components/background";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
       </head>
       <body className="min-h-dvh">
+        <Background />
         {children}
         <ServiceWorkerRegistration />
       </body>

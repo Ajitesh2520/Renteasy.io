@@ -7,14 +7,14 @@ export const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-base text-white shadow-inner shadow-black/40 outline-none placeholder:text-zinc-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30";
 /** Magenta, with a soft glow underneath. */
 export const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-2.5 font-semibold text-white shadow-lg shadow-brand-600/40 transition hover:shadow-brand-500/60 hover:brightness-110 active:scale-[0.98] disabled:opacity-40 disabled:shadow-none";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-2.5 font-semibold text-white shadow-lg shadow-brand-600/40 transition hover:shadow-brand-500/60 hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[0.98] disabled:opacity-40 disabled:shadow-none";
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-zinc-800/80 px-4 py-2.5 font-medium text-zinc-100 shadow-md shadow-black/40 transition hover:border-brand-500/50 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-zinc-800/80 px-4 py-2.5 font-medium text-zinc-100 shadow-md shadow-black/40 transition hover:border-brand-500/50 hover:-translate-y-px hover:bg-zinc-800 active:translate-y-0 active:scale-[0.98] disabled:opacity-40";
 export const smallButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-zinc-800/80 px-3 py-1.5 text-sm font-medium text-zinc-100 shadow-md shadow-black/40 transition hover:border-brand-500/50 hover:text-white active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-zinc-800/80 px-3 py-1.5 text-sm font-medium text-zinc-100 shadow-md shadow-black/40 transition hover:border-brand-500/50 hover:-translate-y-px hover:text-white active:translate-y-0 active:scale-[0.98]";
 /** Raised dark card: hairline border, inner top highlight and a deep shadow. */
 export const cardClass =
-  "rounded-2xl border border-white/[0.08] bg-zinc-900/80 shadow-[0_1px_0_0_rgba(255,255,255,0.05)_inset,0_12px_32px_-12px_rgba(0,0,0,0.9)] backdrop-blur";
+  "spot rounded-2xl border border-white/[0.08] bg-zinc-900/85 shadow-[0_1px_0_0_rgba(255,255,255,0.05)_inset,0_12px_32px_-12px_rgba(0,0,0,0.9)]";
 /** Segmented control: track and selected segment. */
 export const segmentTrack =
   "grid grid-cols-2 gap-1 rounded-xl bg-black/50 p-1 text-sm font-medium shadow-inner shadow-black/60";

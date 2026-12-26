@@ -17,15 +17,166 @@ html {
 
 body {
   @apply bg-[#09090b] text-zinc-100 antialiased;
-  /* A soft magenta glow behind the top of every page. */
-  background-image: radial-gradient(
-    ellipse 80% 45% at 50% -10%,
-    rgb(229 53 196 / 0.18),
-    transparent 70%
+}
+
+/* ---------- Animated background (src/components/background.tsx) ---------- */
+
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-scene > div {
+  position: absolute;
+}
+
+/* Soft light clouds. Gradients fade to transparent, so no blur filter is needed. */
+.aurora {
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.aurora-1 {
+  top: -38vmax;
+  left: -30vmax;
+  background: radial-gradient(
+    closest-side,
+    rgb(229 53 196 / 0.24),
+    transparent
   );
-  background-attachment: fixed;
+  animation-name: drift-1;
+  animation-duration: 38s;
+}
+.aurora-2 {
+  top: 15vh;
+  right: -42vmax;
+  background: radial-gradient(closest-side, rgb(124 58 237 / 0.2), transparent);
+  animation-name: drift-2;
+  animation-duration: 46s;
+}
+.aurora-3 {
+  bottom: -48vmax;
+  left: -8vmax;
+  background: radial-gradient(closest-side, rgb(190 24 93 / 0.2), transparent);
+  animation-name: drift-3;
+  animation-duration: 31s;
+}
+
+@keyframes drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18vw, 10vh, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(6vw, 22vh, 0) scale(0.95);
+  }
+}
+@keyframes drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-20vw, 14vh, 0) scale(0.9);
+  }
+  100% {
+    transform: translate3d(-8vw, -12vh, 0) scale(1.12);
+  }
+}
+@keyframes drift-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  50% {
+    transform: translate3d(22vw, -12vh, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-10vw, -20vh, 0) scale(1);
+  }
+}
+
+/* Faint "blueprint" grid, fading out toward the edges. */
+.bg-grid {
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 60% at 50% 25%,
+    #000 25%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 60% at 50% 25%,
+    #000 25%,
+    transparent 75%
+  );
+}
+
+/* Film grain: hides gradient banding on phone screens. */
+.bg-grain {
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Darker edges keep attention on the content in the middle. */
+.bg-vignette {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 80% at 50% 40%,
+    transparent 55%,
+    rgb(0 0 0 / 0.55)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    animation: none;
+  }
 }
 
 ::selection {
   background: rgb(229 53 196 / 0.4);
+}
+
+/* ---------- Interactive grid (src/components/grid-glow.tsx) ---------- */
+
+.bg-scene > .grid-glow {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Cards rise when hovered ---------- */
+
+.spot {
+  position: relative;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+@media (hover: hover) {
+  .spot:hover {
+    transform: translateY(-4px);
+    border-color: rgb(229 53 196 / 0.35);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset,
+      0 24px 44px -16px rgb(0 0 0 / 0.95),
+      0 16px 40px -22px rgb(229 53 196 / 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot:hover {
+    transform: none;
+  }
 }

@@ -136,7 +136,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Collected vs pending */}
-      <section className="relative overflow-hidden rounded-3xl border border-brand-500/30 bg-gradient-to-br from-brand-700/60 via-zinc-900 to-zinc-950 p-5 shadow-[0_20px_50px_-20px_rgba(229,53,196,0.55)]">
+      <section className="spot overflow-hidden rounded-3xl border border-brand-500/30 bg-gradient-to-br from-brand-700/60 via-zinc-900 to-zinc-950 p-5 shadow-[0_20px_50px_-20px_rgba(229,53,196,0.55)]">
         <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-500/30 blur-3xl" />
         <div className="relative flex items-end justify-between gap-4">
           <div>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
       </section>
 
       {claimed.length > 0 && (
-        <section className="rounded-2xl border border-sky-400/30 bg-sky-400/10 p-4 shadow-[0_12px_32px_-12px_rgba(56,189,248,0.35)]">
+        <section className="spot rounded-2xl border border-sky-400/30 bg-sky-400/10 p-4 shadow-[0_12px_32px_-12px_rgba(56,189,248,0.35)]">
           <p className="mb-2 font-medium text-sky-300">
             {claimed.length} payment{claimed.length > 1 ? "s" : ""} to confirm
           </p>
@@ -339,7 +339,7 @@ function TenantRow({
 }) {
   const { record, tenant, unit, property, status, total, lastMessage } = row;
   return (
-    <li className="flex flex-col gap-2.5 p-4">
+    <li className="flex flex-col gap-2.5 p-4 transition-colors duration-300 hover:bg-white/[0.03]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">{tenant.fullName}</p>
