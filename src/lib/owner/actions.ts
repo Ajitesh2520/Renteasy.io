@@ -437,7 +437,8 @@ export async function rejectClaim(sb: SB, recordId: string, reason: string) {
         status: "requested",
         proof_path: null,
         claimed_at: null,
-        rejected_reason: reason.trim().slice(0, 300) || null,
+        // Always store a reason: the tenant page shows it to explain the rejection.
+        rejected_reason: reason.trim().slice(0, 300) || "Payment not received yet",
       })
       .eq("id", recordId),
   );

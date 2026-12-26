@@ -8,6 +8,7 @@ const PUBLIC_PATHS = [
   "/auth",
   "/d/",
   "/api/keep-alive",
+  "/api/claim", // Tenant's "I've paid" upload; checks the dues token itself.
   // Installable-app files: must load without a login or the app can't install or go offline.
   "/offline",
   "/sw.js",
