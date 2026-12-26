@@ -157,6 +157,7 @@ export async function loadOwnerData(sb: SB): Promise<OwnerData | null> {
     email: user.email ?? "",
     owner,
     suspended,
+    isAdmin: account?.is_super_admin === true,
     properties: ok(properties).map((p) => ({
       id: p.id,
       name: p.name,

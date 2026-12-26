@@ -83,7 +83,7 @@ export function OwnerShell({ children }: { children: ReactNode }) {
               RentEasy
             </Link>
             <nav className="-mb-px ml-auto flex gap-1 text-sm">
-              {NAV.map((n) => {
+              {[...NAV, ...(data.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => {
                 const active =
                   pathname === n.href || pathname.startsWith(`${n.href}/`);
                 return (

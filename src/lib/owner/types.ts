@@ -61,6 +61,8 @@ export type OwnerData = {
   /** Null until the owner saves their profile (name, phone, UPI ID). */
   owner: Owner | null;
   suspended: boolean;
+  /** Platform super admin: sees the Admin tab. */
+  isAdmin: boolean;
   properties: Property[];
   units: Unit[];
   tenants: Tenant[];
