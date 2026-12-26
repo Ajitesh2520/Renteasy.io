@@ -20,3 +20,10 @@ export function formatPeriod(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00Z`);
   return d.toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 }
+
+/** "919876543210" → "+91 98765 43210" */
+export function formatPhone(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) return `+91 ${d.slice(2, 7)} ${d.slice(7)}`;
+  return phone;
+}
