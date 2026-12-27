@@ -11,7 +11,14 @@ export const metadata: Metadata = {
   applicationName: "RentEasy",
   description: "Collect rent from your tenants over WhatsApp and UPI.",
   appleWebApp: { capable: true, title: "RentEasy", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
   formatDetection: { telephone: false },
 };
 
