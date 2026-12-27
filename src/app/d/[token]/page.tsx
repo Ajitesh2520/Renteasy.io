@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { cardClass, primaryButton } from "@/components/demo/ui";
+import { cardClass } from "@/components/demo/ui";
 import { createClient } from "@/lib/supabase/server";
 import { buildUpiLink, isValidUpiId } from "@/lib/upi";
 import { formatDueDate, formatINR, formatPeriod } from "@/lib/format";
 import { ClaimButton } from "./claim-button";
+import { CopyUpiId } from "./copy-upi";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -134,11 +135,29 @@ export default async function DuesPage({
               )}
               {upiLink && qrDataUrl ? (
                 <>
-                  <a href={upiLink} className={`${primaryButton} w-full py-3`}>
-                    Pay {formatINR(total)} with UPI
+                  <a
+                    href={upiLink}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3.5 text-base font-semibold text-black shadow-[0_0_30px_-6px_rgba(16,185,129,0.7)] transition hover:bg-emerald-400 active:scale-[0.99]"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                      <path d="M11 18h2" />
+                    </svg>
+                    Pay {formatINR(total)} now
                   </a>
-                  <p className="-mt-2 text-xs text-zinc-500">
-                    Opens GPay, PhonePe, Paytm or any UPI app
+                  <p className="-mt-2 text-center text-xs text-zinc-400">
+                    Tap to open GPay, PhonePe, Paytm or any UPI app. The amount
+                    is filled in for you.
                   </p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -149,10 +168,10 @@ export default async function DuesPage({
                     className="rounded-2xl bg-white p-3 shadow-[0_0_40px_-8px_rgba(229,53,196,0.6)]"
                   />
                   <p className="text-center text-sm text-zinc-400">
-                    Or scan with any UPI app. UPI ID: <strong>{data.upi_id}</strong>
-                    <br />
-                    Payee: {data.upi_payee_name}
+                    Button didn&apos;t work? Scan this QR code, or copy the UPI
+                    ID and pay {formatINR(total)} to {data.upi_payee_name}.
                   </p>
+                  <CopyUpiId upiId={data.upi_id!} />
                 </>
               ) : (
                 <p className="text-sm text-zinc-400">
