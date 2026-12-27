@@ -123,6 +123,7 @@ export default function DashboardPage() {
   const [bulk, setBulk] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   const [review, setReview] = useState<string | null>(null);
+  const [proof, setProof] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState("");
 
@@ -134,6 +135,7 @@ export default function DashboardPage() {
   const claimed = rows.filter((r) => r.status === "claimed");
   const detailRow = rows.find((r) => r.record.id === detail) ?? null;
   const reviewRow = rows.find((r) => r.record.id === review) ?? null;
+  const proofRow = rows.find((r) => r.record.id === proof) ?? null;
 
   const canStartNext =
     Number(now.slice(8, 10)) >= START_NEXT_FROM_DAY &&
@@ -335,6 +337,7 @@ export default function DashboardPage() {
                 owner={owner}
                 onDetails={() => setDetail(r.record.id)}
                 onReview={() => setReview(r.record.id)}
+                onProof={() => setProof(r.record.id)}
               />
             ))}
           </ul>
@@ -360,6 +363,7 @@ export default function DashboardPage() {
       {reviewRow && (
         <ReviewModal row={reviewRow} owner={owner} onClose={() => setReview(null)} />
       )}
+      {proofRow && <ProofModal row={proofRow} onClose={() => setProof(null)} />}
     </main>
   );
 }
@@ -405,11 +409,13 @@ function TenantRow({
   owner,
   onDetails,
   onReview,
+  onProof,
 }: {
   row: DashboardRow;
   owner: Owner;
   onDetails: () => void;
   onReview: () => void;
+  onProof: () => void;
 }) {
   const { record, tenant, unit, property, status, total, lastMessage } = row;
   return (
@@ -457,6 +463,11 @@ function TenantRow({
           <SendLink kind="receipt" row={row} owner={owner} className={smallButton}>
             <WhatsAppIcon /> Send receipt
           </SendLink>
+        )}
+        {status === "paid" && record.proof && (
+          <button onClick={onProof} className={smallButton}>
+            View screenshot
+          </button>
         )}
         <button onClick={onDetails} className={smallButton}>
           More
@@ -544,6 +555,82 @@ function RemindAllModal({
   );
 }
 
+/**
+ * The tenant's payment screenshot. Tap it to open full size in a new tab, where
+ * the owner can pinch-zoom to read the UPI reference. The link expires in 10 min.
+ */
+function ProofImage({ path }: { path: string | null }) {
+  const { sb } = useOwner();
+  const [image, setImage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    setImage(null);
+    setFailed(false);
+    if (path)
+      void proofUrl(sb, path).then((u) => {
+        if (!live) return;
+        if (u) setImage(u);
+        else setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [sb, path]);
+
+  if (!path)
+    return <p className="my-4 text-sm text-zinc-500">No screenshot attached.</p>;
+  if (failed)
+    return (
+      <p className="my-4 text-sm text-red-400">
+        Couldn&apos;t load the screenshot. Close and try again.
+      </p>
+    );
+  if (!image)
+    return <p className="my-4 text-sm text-zinc-500">Loading screenshot…</p>;
+  return (
+    <a
+      href={image}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group my-4 block"
+      title="Open full size"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image}
+        alt="Payment screenshot from tenant"
+        className="max-h-[50dvh] w-full rounded-lg border border-white/10 object-contain transition group-hover:border-white/30"
+      />
+      <span className="mt-1 block text-center text-xs text-zinc-500">
+        Tap to open full size
+      </span>
+    </a>
+  );
+}
+
+/** A paid rent's screenshot, for checking again after confirming. */
+function ProofModal({ row, onClose }: { row: DashboardRow; onClose: () => void }) {
+  const { record } = row;
+  return (
+    <Modal title={`Screenshot · ${row.tenant.fullName}`} onClose={onClose}>
+      <p className="text-sm text-zinc-400">
+        {row.property.name} · {row.unit.label} · {formatINR(row.total)} for{" "}
+        {formatPeriod(record.period)}
+      </p>
+      <p className="text-xs text-zinc-500">
+        {record.claimedAt && `Sent ${formatDueDate(record.claimedAt.slice(0, 10))}`}
+        {record.paidOn && ` · Confirmed paid ${formatDueDate(record.paidOn)}`}
+      </p>
+      <ProofImage path={record.proof} />
+      <button onClick={onClose} className={`${secondaryButton} w-full`}>
+        Close
+      </button>
+    </Modal>
+  );
+}
+
 /** Tenant claimed they paid: owner checks the screenshot against their UPI app. */
 function ReviewModal({
   row,
@@ -554,23 +641,13 @@ function ReviewModal({
   owner: Owner;
   onClose: () => void;
 }) {
-  const { sb, run } = useOwner();
+  const { run } = useOwner();
   const { record } = row;
   const [confirmed, setConfirmed] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
-  const [image, setImage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    let live = true;
-    if (record.proof)
-      void proofUrl(sb, record.proof).then((u) => live && setImage(u));
-    return () => {
-      live = false;
-    };
-  }, [sb, record.proof]);
 
   async function act(fn: Parameters<typeof run>[0], after: () => void) {
     setBusy(true);
@@ -621,20 +698,7 @@ function ReviewModal({
           Claimed {formatDueDate(record.claimedAt.slice(0, 10))}
         </p>
       )}
-      {record.proof ? (
-        image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt="Payment screenshot from tenant"
-            className="my-4 max-h-[50dvh] w-full rounded-lg border border-white/10 object-contain"
-          />
-        ) : (
-          <p className="my-4 text-sm text-zinc-500">Loading screenshot…</p>
-        )
-      ) : (
-        <p className="my-4 text-sm text-zinc-500">No screenshot attached.</p>
-      )}
+      <ProofImage path={record.proof} />
       <p className="mb-4 text-sm text-zinc-300">
         Check your UPI app for {formatINR(row.total)} from {row.tenant.fullName}.
       </p>
